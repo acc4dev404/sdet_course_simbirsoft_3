@@ -4,18 +4,13 @@ import com.simbirsoft.dto.request.AdditionRequest;
 import com.simbirsoft.dto.request.EntityRequest;
 import com.simbirsoft.dto.response.EntityListResponse;
 import com.simbirsoft.dto.response.EntityResponse;
-import com.simbirsoft.dto.response.PagedEntityListResponse;
 import com.simbirsoft.utils.AllureLogger;
 import io.qameta.allure.*;
-import io.restassured.http.ContentType;
 import io.restassured.response.Response;
 import org.apache.http.HttpStatus;
 import org.junit.jupiter.api.*;
-import org.junit.jupiter.api.parallel.Execution;
-import org.junit.jupiter.api.parallel.ExecutionMode;
 
 import java.util.Arrays;
-import java.util.List;
 
 import static io.restassured.RestAssured.given;
 import static org.junit.jupiter.api.Assertions.*;
@@ -94,10 +89,10 @@ public class EntityApiTests extends BaseTest {
 
         AllureLogger.logInfo("Получена сущность: " + entityResponse.toString());
 
-        // Проверки
-        assertEquals(createdEntityId, entityResponse.getId(), "ID сущности должен совпадать");
-        assertNotNull(entityResponse.getTitle(), "Заголовок сущности не должен быть null");
-        assertNotNull(entityResponse.getVerified(), "Статус верификации не должен быть null");
+        // Проверки (ИСПРАВЛЕНО - используем методы record)
+        assertEquals(createdEntityId, entityResponse.id(), "ID сущности должен совпадать");
+        assertNotNull(entityResponse.title(), "Заголовок сущности не должен быть null");
+        assertNotNull(entityResponse.verified(), "Статус верификации не должен быть null");
     }
 
     @Test
@@ -119,12 +114,13 @@ public class EntityApiTests extends BaseTest {
                 .extract()
                 .as(EntityListResponse.class);
 
+        // ИСПРАВЛЕНО - используем методы record
         AllureLogger.logInfo("Получено сущностей: " +
-                (entityListResponse.getEntity() != null ? entityListResponse.getEntity().size() : 0));
+                (entityListResponse.entity() != null ? entityListResponse.entity().size() : 0));
 
-        // Проверки
+        // Проверки (ИСПРАВЛЕНО)
         assertNotNull(entityListResponse, "Ответ не должен быть null");
-        assertNotNull(entityListResponse.getEntity(), "Список сущностей не должен быть null");
+        assertNotNull(entityListResponse.entity(), "Список сущностей не должен быть null");
     }
 
     @Test
@@ -171,9 +167,9 @@ public class EntityApiTests extends BaseTest {
                 .extract()
                 .as(EntityResponse.class);
 
-        // Проверки
-        assertEquals("Обновленный заголовок", updatedEntity.getTitle(), "Заголовок должен быть обновлен");
-        assertFalse(updatedEntity.getVerified(), "Статус верификации должен быть обновлен");
+        // Проверки (ИСПРАВЛЕНО - используем методы record)
+        assertEquals("Обновленный заголовок", updatedEntity.title(), "Заголовок должен быть обновлен");
+        assertFalse(updatedEntity.verified(), "Статус верификации должен быть обновлен");
     }
 
     @Test
