@@ -8,7 +8,6 @@ import io.restassured.specification.RequestSpecification;
  * Утилитарный класс для логирования запросов и ответов в Allure отчеты.
  * Предоставляет методы для добавления детальной информации о HTTP запросах и ответах в отчеты Allure.
  *
- * @author SimbirSoft
  * @version 1.0
  */
 public final class AllureLogger {

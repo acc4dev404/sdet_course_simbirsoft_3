@@ -6,6 +6,8 @@ import io.restassured.http.ContentType;
 import io.restassured.specification.RequestSpecification;
 import org.aeonbits.owner.ConfigFactory;
 import org.junit.jupiter.api.BeforeAll;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * Базовый класс для всех API тестов
@@ -25,14 +27,17 @@ public abstract class BaseTest {
 
     @BeforeAll
     static void setUp() {
+        Logger logger = LoggerFactory.getLogger(BaseTest.class);
+
         spec = new RequestSpecBuilder()
                 .setBaseUri(config.getUrl())
                 .setBasePath(config.getPath())
                 .setContentType(ContentType.JSON)
                 .build();
 
-        System.out.println("Настройка тестового окружения:");
-        System.out.println("URL: " + config.getUrl());
-        System.out.println("Path: " + config.getPath());
+        logger.info("Настройка тестового окружения:");
+        logger.info("URL: {}", config.getUrl());
+        logger.info("Path: {}", config.getPath());
+        logger.debug("Создана RequestSpecification: {}", spec);
     }
 }

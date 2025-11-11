@@ -36,16 +36,13 @@ public class EntityApiTests extends BaseTest {
     @Severity(SeverityLevel.BLOCKER)
     @Story("Create Entity Functionality")
     public void testCreateEntity() {
-        // Подготовка тестовых данных
         EntityRequest entityRequest = EntityRequest.builder()
                 .title("Тестовая сущность")
                 .verified(true)
                 .importantNumbers(Arrays.asList(1, 2, 3, 4, 5))
                 .build();
-
         AllureLogger.logInfo("Создание сущности с данными: " + entityRequest.toString());
 
-        // Выполнение запроса и проверки
         createdEntityId = given(spec)
                 .body(entityRequest)
                 .when()
@@ -57,10 +54,8 @@ public class EntityApiTests extends BaseTest {
                 .body()
                 .asString()
                 .transform(body -> Integer.parseInt(body.trim()));
-
         AllureLogger.logInfo("Создана сущность с ID: " + createdEntityId);
 
-        // Проверки
         assertNotNull(createdEntityId, "ID созданной сущности не должен быть null");
         assertTrue(createdEntityId > 0, "ID созданной сущности должен быть положительным числом");
     }
@@ -72,12 +67,9 @@ public class EntityApiTests extends BaseTest {
     @Severity(SeverityLevel.CRITICAL)
     @Story("Get Entity Functionality")
     public void testGetEntity() {
-        // Проверка предварительных условий
         Assumptions.assumeTrue(createdEntityId != null, "Сущность должна быть создана перед получением");
-
         AllureLogger.logInfo("Получение сущности с ID: " + createdEntityId);
 
-        // Выполнение запроса и проверки
         EntityResponse entityResponse = given(spec)
                 .when()
                 .get("/get/{id}", createdEntityId)
@@ -86,10 +78,8 @@ public class EntityApiTests extends BaseTest {
                 .statusCode(HttpStatus.SC_OK)
                 .extract()
                 .as(EntityResponse.class);
-
         AllureLogger.logInfo("Получена сущность: " + entityResponse.toString());
 
-        // Проверки (ИСПРАВЛЕНО - используем методы record)
         assertEquals(createdEntityId, entityResponse.id(), "ID сущности должен совпадать");
         assertNotNull(entityResponse.title(), "Заголовок сущности не должен быть null");
         assertNotNull(entityResponse.verified(), "Статус верификации не должен быть null");
@@ -104,7 +94,6 @@ public class EntityApiTests extends BaseTest {
     public void testGetAllEntities() {
         AllureLogger.logInfo("Получение списка всех сущностей");
 
-        // Выполнение запроса и проверки
         EntityListResponse entityListResponse = given(spec)
                 .when()
                 .get("/getAll")
@@ -114,11 +103,9 @@ public class EntityApiTests extends BaseTest {
                 .extract()
                 .as(EntityListResponse.class);
 
-        // ИСПРАВЛЕНО - используем методы record
         AllureLogger.logInfo("Получено сущностей: " +
                 (entityListResponse.entity() != null ? entityListResponse.entity().size() : 0));
 
-        // Проверки (ИСПРАВЛЕНО)
         assertNotNull(entityListResponse, "Ответ не должен быть null");
         assertNotNull(entityListResponse.entity(), "Список сущностей не должен быть null");
     }
@@ -130,10 +117,8 @@ public class EntityApiTests extends BaseTest {
     @Severity(SeverityLevel.CRITICAL)
     @Story("Update Entity Functionality")
     public void testUpdateEntity() {
-        // Проверка предварительных условий
         Assumptions.assumeTrue(createdEntityId != null, "Сущность должна быть создана перед обновлением");
 
-        // Подготовка данных для обновления
         EntityRequest updateRequest = EntityRequest.builder()
                 .title("Обновленный заголовок")
                 .verified(false)
@@ -143,10 +128,8 @@ public class EntityApiTests extends BaseTest {
                         .additionalNumber(999)
                         .build())
                 .build();
-
         AllureLogger.logInfo("Обновление сущности ID: " + createdEntityId + " с данными: " + updateRequest.toString());
 
-        // Выполнение запроса на обновление
         given(spec)
                 .body(updateRequest)
                 .when()
@@ -154,10 +137,8 @@ public class EntityApiTests extends BaseTest {
                 .then()
                 .log().body()
                 .statusCode(HttpStatus.SC_NO_CONTENT);
-
         AllureLogger.logInfo("Сущность успешно обновлена");
 
-        // Проверка что обновление применилось
         EntityResponse updatedEntity = given(spec)
                 .when()
                 .get("/get/{id}", createdEntityId)
@@ -167,7 +148,6 @@ public class EntityApiTests extends BaseTest {
                 .extract()
                 .as(EntityResponse.class);
 
-        // Проверки (ИСПРАВЛЕНО - используем методы record)
         assertEquals("Обновленный заголовок", updatedEntity.title(), "Заголовок должен быть обновлен");
         assertFalse(updatedEntity.verified(), "Статус верификации должен быть обновлен");
     }
@@ -179,29 +159,23 @@ public class EntityApiTests extends BaseTest {
     @Severity(SeverityLevel.CRITICAL)
     @Story("Delete Entity Functionality")
     public void testDeleteEntity() {
-        // Проверка предварительных условий
         Assumptions.assumeTrue(createdEntityId != null, "Сущность должна быть создана перед удалением");
-
         AllureLogger.logInfo("Удаление сущности с ID: " + createdEntityId);
 
-        // Выполнение запроса на удаление
         given(spec)
                 .when()
                 .delete("/delete/{id}", createdEntityId)
                 .then()
                 .log().body()
                 .statusCode(HttpStatus.SC_NO_CONTENT);
-
         AllureLogger.logInfo("Сущность успешно удалена");
 
-        // Проверка что сущность действительно удалена
         Response getResponse = given(spec)
                 .when()
                 .get("/get/{id}", createdEntityId);
-
         int statusCode = getResponse.getStatusCode();
-        assertTrue(statusCode >= 400, "После удаления запрос должен возвращать ошибку. Код: " + statusCode);
 
+        assertTrue(statusCode >= 400, "После удаления запрос должен возвращать ошибку. Код: " + statusCode);
         AllureLogger.logInfo("Подтверждение удаления - GET запрос вернул статус: " + statusCode);
     }
 
@@ -212,7 +186,6 @@ public class EntityApiTests extends BaseTest {
     @Severity(SeverityLevel.NORMAL)
     @Story("Create Entity with Addition")
     public void testCreateEntityWithAddition() {
-        // Подготовка тестовых данных с дополнительной информацией
         EntityRequest entityRequest = EntityRequest.builder()
                 .title("Сущность с доп. информацией")
                 .verified(true)
@@ -225,7 +198,6 @@ public class EntityApiTests extends BaseTest {
 
         AllureLogger.logInfo("Создание сущности с дополнительной информацией: " + entityRequest.toString());
 
-        // Выполнение запроса
         Integer entityId = given(spec)
                 .body(entityRequest)
                 .when()
@@ -237,10 +209,8 @@ public class EntityApiTests extends BaseTest {
                 .body()
                 .asString()
                 .transform(body -> Integer.parseInt(body.trim()));
-
         AllureLogger.logInfo("Создана сущность с доп. информацией, ID: " + entityId);
 
-        // Очистка
         given(spec)
                 .when()
                 .delete("/delete/{id}", entityId)
